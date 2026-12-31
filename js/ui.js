@@ -21,7 +21,7 @@
   function fmtDate(s) { if (!s) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); return m ? m[3] + '/' + m[2] + '/' + m[1] : s; }
   function fmtTs(s) { if (!s) return ''; return fmtDate(s) + ' ' + String(s).slice(11, 16); }
   function chip(text, kind) { return h('span', { class: 'chip ' + (kind || '') }, text); }
-  function field(label, input, hint) { return h('label', { class: 'f' }, h('span', null, label), input, hint ? h('div', { class: 'hint' }, hint) : null); }
+  function field(label, input, hint) { if (input && input.tagName === 'INPUT' && input.type === 'password') { var pin = input; input = h('span', { class: 'pwwrap' }, pin, h('button', { type: 'button', class: 'pweye', title: 'Hiện hoặc ẩn mật khẩu', 'aria-label': 'Hiện hoặc ẩn mật khẩu', on: { click: function (e) { var hide = pin.type === 'password'; pin.type = hide ? 'text' : 'password'; e.currentTarget.textContent = hide ? '🙈' : '👁'; } } }, '👁')); } return h('label', { class: 'f' }, h('span', null, label), input, hint ? h('div', { class: 'hint' }, hint) : null); }
   function bar(pct, cls) { return h('div', { class: 'bar ' + (cls || '') }, h('i', { style: 'width:' + Math.max(0, Math.min(100, pct || 0)) + '%' })); }
   function download(name, mime, text, bom) { var b = new Blob([bom ? '\ufeff' + text : text], { type: mime + ';charset=utf-8' }); var a = h('a', { href: URL.createObjectURL(b), download: name }); document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(a.href); }, 500); }
   function csv(rows) { return rows.map(function (r) { return r.map(function (c) { c = c == null ? '' : String(c); return /[",\n;]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n'); }

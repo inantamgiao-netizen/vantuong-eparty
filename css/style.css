@@ -181,3 +181,5 @@ html[data-theme=do] .kpi{border-left-color:#C8102E}
 html[data-theme=do] .toast{background:#3A1218}
 html[data-theme=do] input:focus,html[data-theme=do] select:focus,html[data-theme=do] textarea:focus{border-color:#C8102E;box-shadow:0 0 0 3px rgba(200,16,46,.18)}
 html[data-theme=do] .login input,html[data-theme=do] .login .card{color:#2A1C1F}
+
+.pwwrap{position:relative;display:block}.pwwrap input{width:100%;padding-right:48px;box-sizing:border-box}.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;font-size:18px;line-height:1;padding:8px;cursor:pointer;color:inherit}
