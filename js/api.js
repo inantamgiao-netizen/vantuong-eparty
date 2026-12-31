@@ -1,7 +1,8 @@
 /* Lớp truyền thông: Chế độ Trình diễn (chạy lõi nghiệp vụ trong trình duyệt, dữ liệu minh họa) hoặc Chế độ Thực (gọi Google Apps Script). */
 (function (g) {
   var CFG = g.EPARTY_CONFIG || {}, DEMO = !CFG.API_URL, KEY = 'ep_demo_v1', PW = 'Demo@2026';
-  var token = null; try { token = sessionStorage.getItem('ep_tok'); } catch (e) {}
+  var TS = (function () { try { return (!CFG.API_URL) ? sessionStorage : localStorage; } catch (e) { return sessionStorage; } })();
+  var token = null; try { token = TS.getItem('ep_tok'); } catch (e) {}
   var app = null, store = null;
   function saver() { return function () { try { localStorage.setItem(KEY, JSON.stringify(store.data)); } catch (e) { UI.toast('Bộ nhớ trình duyệt đầy, không lưu thêm được.', 'bad'); } }; }
   function initDemo() {
@@ -20,15 +21,27 @@
     } catch (e) { console.warn('seed story', e); }
   }
   function call(fn, args) {
-    if (DEMO) { return new Promise(function (res, rej) { setTimeout(function () { try { initDemo(); if (fn === 'login') { var r = app.call(null, 'login', args); token = r.token; try { sessionStorage.setItem('ep_tok', token); } catch (e) {} return res(r); } res(JSON.parse(JSON.stringify(app.call(token, fn, args || {})))); } catch (e) { rej(wrap(e)); } }, 0); }); }
+    if (DEMO) { return new Promise(function (res, rej) { setTimeout(function () { try { initDemo(); if (fn === 'login') { var r = app.call(null, 'login', args); token = r.token; try { TS.setItem('ep_tok', token); } catch (e) {} return res(r); } res(JSON.parse(JSON.stringify(app.call(token, fn, args || {})))); } catch (e) { rej(wrap(e)); } }, 0); }); }
+    return cachedCall(fn, args);
+  }
+  var RC = { me: 1, listUnits: 1, listGroups: 1, dashboard: 1, directory: 1, sheetReport: 1 }, cache = {}; try { cache = JSON.parse(localStorage.getItem('ep_cache') || '{}'); } catch (e) { cache = {}; }
+  function saveCache() { try { localStorage.setItem('ep_cache', JSON.stringify(cache)); } catch (e) {} }
+  function clearCache() { cache = {}; try { localStorage.removeItem('ep_cache'); } catch (e) {} }
+  function cachedCall(fn, args) {
+    var ck = RC[fn] ? fn + '|' + JSON.stringify(args || {}) : null;
+    if (ck && token && cache[ck] !== undefined) { net(fn, args).then(function (d) { if (JSON.stringify(d) !== JSON.stringify(cache[ck])) { cache[ck] = d; saveCache(); if (g.EP && g.EP.onFresh) g.EP.onFresh(fn); } }, function (e) { if (e && e.code === 'AUTH') { clearCache(); logout(); location.reload(); } }); return Promise.resolve(JSON.parse(JSON.stringify(cache[ck]))); }
+    if (fn === 'login') clearCache();
+    return net(fn, args).then(function (d) { if (ck) { cache[ck] = d; saveCache(); } else if (!/^(list|get|dir|sheet|dash|me|sync)/.test(fn)) clearCache(); return d; });
+  }
+  function net(fn, args) {
     return fetch(CFG.API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args || {}, token: token }) })
       .then(function (r) { if (!r.ok) throw { userMessage: 'Máy chủ trả lỗi ' + r.status, code: 'NET' }; return r.json(); })
-      .then(function (j) { if (!j.ok) throw { userMessage: j.error, code: j.code }; if (fn === 'login') { token = j.data.token; try { sessionStorage.setItem('ep_tok', token); } catch (e) {} } return j.data; }, function (e) { throw e.userMessage ? e : { userMessage: 'Không kết nối được máy chủ. Kiểm tra mạng và thử lại.', code: 'NET' }; });
+      .then(function (j) { if (!j.ok) throw { userMessage: j.error, code: j.code }; if (fn === 'login') { token = j.data.token; try { TS.setItem('ep_tok', token); } catch (e) {} } return j.data; }, function (e) { throw e.userMessage ? e : { userMessage: 'Không kết nối được máy chủ. Kiểm tra mạng và thử lại.', code: 'NET' }; });
   }
   function wrap(e) { return { userMessage: e.userMessage || ('Lỗi: ' + e.message), code: e.code || 'ERR', dupId: e.dupId }; }
-  function logout() { var t = token; token = null; try { sessionStorage.removeItem('ep_tok'); } catch (e) {} if (DEMO) { try { initDemo(); app.logout(t); } catch (e) {} } else call2('logout', t); }
+  function logout() { var t = token; token = null; clearCache(); try { TS.removeItem('ep_tok'); } catch (e) {} if (DEMO) { try { initDemo(); app.logout(t); } catch (e) {} } else call2('logout', t); }
   function call2(fn, t) { try { fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: {}, token: t }) }); } catch (e) {} }
-  function resetDemo() { try { localStorage.removeItem(KEY); } catch (e) {} app = null; store = null; token = null; try { sessionStorage.removeItem('ep_tok'); } catch (e) {} }
+  function resetDemo() { try { localStorage.removeItem(KEY); } catch (e) {} app = null; store = null; token = null; try { TS.removeItem('ep_tok'); } catch (e) {} }
   // ---- tệp đính kèm ----
   var IDB = null; function idb() { return IDB || (IDB = new Promise(function (res, rej) { var q = indexedDB.open('ep_files', 1); q.onupgradeneeded = function () { q.result.createObjectStore('f'); }; q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); }; })); }
   var MAX = 8 * 1024 * 1024, OK = /\.(pdf|docx?|xlsx?|txt|png|jpe?g|webp)$/i;

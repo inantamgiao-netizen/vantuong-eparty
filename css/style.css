@@ -99,7 +99,7 @@ table.tb th:nth-child(n+6),table.tb td:nth-child(n+6){white-space:nowrap}}
 
 /* ===== GIAO DIỆN XANH – 2 chế độ: data-theme="toi" (xanh đậm) và "sang" (xanh sáng) ===== */
 :root,html[data-theme=toi]{--red:#1565D8;--red2:#0A3A8C;--blue:#4DA3FF;--yellow:#FF8A3D;--bg:#061A44;--card:rgba(255,255,255,.07);--ink:#EAF1FF;--mut:#9DB7E0;--line:rgba(140,180,255,.25);--ok:#3DDC97;--warn:#FFB020;--bad:#FF6B8B;--surf:rgba(255,255,255,.07);--surf2:rgba(255,255,255,.12);--inp:rgba(6,26,68,.6)}
-html[data-theme=sang]{--red:#0B5ED7;--red2:#08439C;--blue:#0B5ED7;--yellow:#FFB020;--bg:#EAF1FB;--card:#fff;--ink:#10233F;--mut:#5B6F8F;--line:#D3E1F4;--ok:#1B7F4B;--warn:#B45309;--bad:#B42318;--surf:#fff;--surf2:#F1F6FD;--inp:#fff}
+html[data-theme=sang]{--red:#0B5ED7;--red2:#08439C;--blue:#0B5ED7;--yellow:#FFB020;--bg:#FFFFFF;--card:#fff;--ink:#10233F;--mut:#5B6F8F;--line:#E2E8F0;--ok:#1B7F4B;--warn:#B45309;--bad:#B42318;--surf:#fff;--surf2:#F6F8FB;--inp:#fff}
 html[data-theme=toi] body{background:linear-gradient(160deg,#061A44 0,#0A3A8C 55%,#0B57C9 100%) fixed;color:var(--ink)}
 .side{background:linear-gradient(180deg,var(--red2),#061A44)}
 html[data-theme=sang] .side{background:linear-gradient(180deg,var(--red),var(--red2))}
@@ -183,3 +183,22 @@ html[data-theme=do] input:focus,html[data-theme=do] select:focus,html[data-theme
 html[data-theme=do] .login input,html[data-theme=do] .login .card{color:#2A1C1F}
 
 .pwwrap{position:relative;display:block}.pwwrap input{width:100%;padding-right:48px;box-sizing:border-box}.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;font-size:18px;line-height:1;padding:8px;cursor:pointer;color:inherit}
+
+/* ===== Màn khởi động (splash) giống Thượng Hòa News+ ===== */
+.splash{position:fixed;inset:0;z-index:999;background:radial-gradient(120% 70% at 50% 40%,#12306e 0%,#0A2150 60%,#030a1c 100%);display:grid;place-items:center;overflow:hidden;transition:opacity .5s ease}
+.splash.out{opacity:0;pointer-events:none}
+.splash .ring{position:absolute;width:250px;height:250px;border-radius:50%;border:3px solid transparent;border-top-color:#FFD34E;border-right-color:rgba(255,211,78,.5);animation:spl 1.6s linear infinite}
+.splash .ring.b{width:290px;height:290px;border-top-color:#00C6FF;border-right-color:transparent;border-left-color:rgba(0,198,255,.5);animation-duration:2.4s;animation-direction:reverse}
+.splash img{width:150px;height:150px;border-radius:34px;animation:splpop .7s cubic-bezier(.2,1.4,.4,1) both;box-shadow:0 0 40px rgba(47,123,255,.45)}
+.splash .beam{position:absolute;height:3px;width:160%;left:-30%;border-radius:3px;opacity:.7;animation:splbeam 1.8s ease-in-out infinite}
+.splash .beam.r{top:30%;background:linear-gradient(90deg,transparent,#E0262F,transparent);transform:rotate(-12deg)}
+.splash .beam.bl{top:70%;background:linear-gradient(90deg,transparent,#00C6FF,transparent);transform:rotate(10deg);animation-delay:.4s}
+.splash .sl{position:absolute;bottom:20%;left:0;right:0;text-align:center;color:#fff;font-weight:800;letter-spacing:.08em;font-size:18px;animation:splfade 1s .3s both}
+@keyframes spl{to{transform:rotate(360deg)}}@keyframes splpop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes splbeam{0%,100%{opacity:.15}50%{opacity:.8}}@keyframes splfade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:820px){.bnav a{font-size:.64rem;letter-spacing:-.2px}}
+
+/* Lịch: ô nền sáng, chữ đậm rõ ở mọi giao diện (như lịch của tỉnh) */
+.calbox{color:#10233F !important}.calbox .hint{color:#4A5D7A !important;opacity:1}.calbox b{font-weight:800}
+
+.ghead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:14px 2px 6px;padding:6px 10px;border-radius:10px;background:var(--surf2);border-left:4px solid var(--blue)}.ghead span{font-size:.8rem;color:var(--mut)}
